@@ -1,0 +1,36 @@
+推荐：
+从本机推送：
+python  install_telegraf.py 
+
+
+
+清理数据：
+docker exec -it influxdb bash
+influx -username telegraf -password TelegrafPass123 -host localhost -port 8086
+USE telegraf 
+DROP DATABASE telegraf
+CREATE DATABASE telegraf
+
+
+监控规则：
+CPU:
+SELECT mean("usage_user")+ mean("usage_system") as "total_usage"
+FROM "cpu" 
+WHERE $timeFilter 
+  AND cpu = 'cpu-total'
+GROUP BY time($__interval), "host"
+
+
+DISK:
+SELECT mean("used_percent") 
+FROM "disk" 
+WHERE $timeFilter 
+  AND ("path" = '/' OR "path" = '/userdata')
+GROUP BY time($__interval), "host", "path"
+
+
+MEM:
+SELECT mean("used_percent") 
+FROM "mem" 
+WHERE $timeFilter 
+GROUP BY time($__interval), "host"
